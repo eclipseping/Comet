@@ -1,0 +1,7 @@
+{
+  "name": "comet",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "comet — Liquid Glass Virtual Desktop hosting personal web projects, featuring Real-time Han River Water Temperature."
+}

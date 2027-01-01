@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko" data-wallpaper="light-gray" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="description" content="comet — 리퀴드 글래스 가상 데스크톱과 실시간 한강 수온 웹 앱" />
+  <title>comet</title>
+
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="anonymous" />
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    integrity="sha384-GIdEBaqGN9mNkDkMkzMHW8EKUqtpPIe/sLj1X7DIrnc9uPtLROJgmuDlh+3rBw0j"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+  <link rel="stylesheet" href="/css/liquid-glass.css" />
+  <link rel="stylesheet" href="/css/desktop.css" />
+  <link rel="stylesheet" href="/css/apps.css" />
+</head>
+<body>
+  <!-- Matte 3D Sculptures + Architectural Matte Frosted Glass Wallpaper -->
+  <div id="desktop-wallpaper" aria-hidden="true">
+    <canvas id="wallpaper-canvas"></canvas>
+    <div class="wallpaper-matte-pane pane-a"></div>
+    <div class="wallpaper-matte-pane pane-b"></div>
+  </div>
+
+  <!-- Virtual Desktop Shell -->
+  <div id="desktop-root">
+    <!-- Slim Desktop Top Status Bar (comet on left, 24-hour time on right) -->
+    <header class="status-bar" aria-label="상태 표시줄">
+      <span class="status-bar-brand">comet</span>
+      <time class="status-bar-clock tabular-nums" id="desktop-clock">--:--</time>
+    </header>
+
+    <!-- Draggable / Resizable Multi-Window Stage -->
+    <main id="window-stage" aria-label="데스크톱 작업 공간"></main>
+
+    <!-- Floating macOS-Style Liquid Glass Dock -->
+    <nav class="dock-wrapper" aria-label="앱 독">
+      <div class="dock liquid-glass" id="desktop-dock"></div>
+    </nav>
+  </div>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

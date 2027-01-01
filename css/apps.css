@@ -1,0 +1,1337 @@
+/* ==========================================================================
+   App UI Styles: Hangang Water Temp & Settings
+   ========================================================================== */
+
+/* --- App 1: Real-time Han River Water Temperature --- */
+.hangang-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  --hg-text: rgba(24, 38, 64, 0.92);
+  --hg-sub: rgba(36, 54, 86, 0.74);
+  --hg-muted: rgba(48, 68, 102, 0.58);
+  --hg-card: rgba(255, 255, 255, calc(0.34 * var(--glass-card-scale, 1)));
+  --hg-card-hover: rgba(255, 255, 255, calc(0.52 * var(--glass-card-scale, 1)));
+  --hg-border: rgba(255, 255, 255, calc(0.56 * var(--glass-border-scale, 1)));
+  --hg-shadow: 0 12px 34px rgba(24, 42, 74, calc(0.10 * var(--glass-opacity, 1)));
+}
+
+.hangang-stage[data-hg-dark="true"] {
+  --hg-text: rgba(255, 255, 255, 0.95);
+  --hg-sub: rgba(232, 240, 255, 0.80);
+  --hg-muted: rgba(210, 224, 248, 0.62);
+  --hg-card: rgba(255, 255, 255, calc(0.14 * var(--glass-card-scale, 1)));
+  --hg-card-hover: rgba(255, 255, 255, calc(0.24 * var(--glass-card-scale, 1)));
+  --hg-border: rgba(255, 255, 255, calc(0.28 * var(--glass-border-scale, 1)));
+  --hg-shadow: 0 14px 38px rgba(10, 16, 36, calc(0.28 * var(--glass-opacity, 1)));
+}
+
+/* Black-tinted Liquid Glass inside Hangang app when Dark Mode is enabled */
+:root[data-theme="dark"] .hangang-stage {
+  --hg-text: rgba(255, 255, 255, 0.95);
+  --hg-sub: rgba(226, 234, 248, 0.80);
+  --hg-muted: rgba(196, 206, 224, 0.62);
+  --hg-card: rgba(10, 12, 18, calc(0.46 * var(--glass-card-scale, 1)));
+  --hg-card-hover: rgba(22, 26, 36, calc(0.60 * var(--glass-card-scale, 1)));
+  --hg-border: rgba(255, 255, 255, calc(0.20 * var(--glass-border-scale, 1)));
+  --hg-shadow: 0 14px 40px rgba(0, 0, 0, calc(0.38 * var(--glass-opacity, 1)));
+}
+
+:root[data-theme="dark"] .station-pill.active,
+:root[data-theme="dark"] .live-time-chip.is-live {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+/* 3D Pastel Time-Adaptive Han River Canvas inside the app */
+.hangang-bg-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+}
+
+.hangang-content {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  overflow-y: auto;
+  padding: 58px 20px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  color: var(--hg-text);
+  max-width: 620px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.hg-glass {
+  background: var(--hg-card);
+  backdrop-filter: blur(calc(var(--glass-blur, 24px) * 0.85)) saturate(165%);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur, 24px) * 0.85)) saturate(165%);
+  border: 1px solid var(--hg-border);
+  box-shadow:
+    var(--hg-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, calc(0.62 * var(--glass-border-scale, 1)));
+}
+
+/* Top Hero Temperature Section */
+.hangang-hero {
+  border-radius: 22px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hangang-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  font-weight: 650;
+  background: rgba(255, 255, 255, calc(0.24 * var(--glass-card-scale, 1)));
+  border: 1px solid var(--hg-border);
+  color: var(--hg-text);
+}
+
+.status-badge .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2ec990;
+  box-shadow: 0 0 8px rgba(46, 201, 144, 0.7);
+}
+
+.status-badge.fallback .dot {
+  background: #f5a638;
+  box-shadow: 0 0 8px rgba(245, 166, 56, 0.7);
+}
+
+.hg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hg-border);
+  background: var(--hg-card);
+  color: var(--hg-text);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s var(--spring);
+}
+
+.hg-btn:hover {
+  background: var(--hg-card-hover);
+}
+
+.hg-btn:active {
+  transform: scale(0.96);
+}
+
+.temp-readout-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.temp-big {
+  display: inline-flex;
+  align-items: flex-start;
+  font-size: clamp(46px, 9vw, 64px);
+  font-weight: 740;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--hg-text);
+}
+
+/* Graceful Per-Digit Odometer / Slot-Roll Numerals */
+.rolling-num {
+  display: inline-flex !important;
+  align-items: center;
+  vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.16;
+}
+
+.roll-slot {
+  display: inline-block;
+  height: 1.16em;
+  line-height: 1.16em;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+}
+
+.roll-track {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+
+.roll-track > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.16em;
+  line-height: 1.16em;
+  text-align: center;
+}
+
+.roll-char {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.16em;
+  line-height: 1.16em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roll-track {
+    transition: none !important;
+  }
+}
+
+.temp-unit {
+  font-size: 0.42em;
+  font-weight: 600;
+  margin-left: 3px;
+  margin-top: 0.16em;
+  opacity: 0.82;
+}
+
+.temp-mood {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+}
+
+.temp-mood-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--hg-text);
+}
+
+.temp-mood-sub {
+  font-size: 12px;
+  color: var(--hg-sub);
+}
+
+.hangang-quote {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--hg-sub);
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.24);
+}
+
+.hangang-scenic-spacer {
+  flex: 1;
+  min-height: 36px;
+}
+
+.hangang-lower {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Station Selector Strip */
+.station-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0;
+}
+
+.station-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.station-pill {
+  flex-shrink: 0;
+  padding: 6px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hg-border);
+  background: var(--hg-card);
+  backdrop-filter: blur(calc(var(--glass-blur, 24px) * 0.7));
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur, 24px) * 0.7));
+  color: var(--hg-sub);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.18s var(--spring);
+}
+
+.station-pill:hover {
+  background: var(--hg-card-hover);
+  color: var(--hg-text);
+}
+
+.station-pill.active {
+  background: rgba(255, 255, 255, 0.66);
+  color: #162642;
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 4px 12px rgba(20, 36, 66, 0.12);
+}
+
+/* 2-Column Glass Metrics Grid (pH + 측정 시각) */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.metric-card {
+  padding: 11px 13px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.metric-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--hg-muted);
+}
+
+.metric-value {
+  display: inline-flex;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--hg-text);
+  line-height: 1.16;
+}
+
+.metric-sub {
+  font-size: 10.5px;
+  color: var(--hg-sub);
+}
+
+/* Minimal LIVE + Time Scrubber Card (no preset buttons) */
+.time-card {
+  padding: 12px 14px;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.time-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.live-time-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hg-border);
+  background: var(--hg-card);
+  color: var(--hg-sub);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.live-time-chip .live-chip-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.45;
+}
+
+.live-time-chip.is-live {
+  background: rgba(255, 255, 255, 0.56);
+  color: #162642;
+  border-color: rgba(255, 255, 255, 0.88);
+}
+
+.live-time-chip.is-live .live-chip-dot {
+  background: #22c58b;
+  opacity: 1;
+  box-shadow: 0 0 8px rgba(34, 197, 139, 0.8);
+}
+
+.time-current-readout {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--hg-text);
+}
+
+.hangang-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--hg-muted);
+  padding: 0 4px;
+}
+
+.spin {
+  animation: spin360 0.8s linear infinite;
+}
+
+@keyframes spin360 {
+  to { transform: rotate(360deg); }
+}
+
+/* --- App 2: System Settings (설정) --- */
+.settings-app {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings-heading {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+.wallpaper-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.wallpaper-option {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 16px;
+  border: 1.5px solid var(--glass-border-subtle);
+  background: var(--glass-surface-card);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.18s var(--spring), border-color 0.18s ease, background 0.18s ease;
+}
+
+.wallpaper-option:hover {
+  transform: translateY(-1px);
+  background: var(--glass-surface-hover);
+}
+
+.wallpaper-option.active {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 2px rgba(47, 124, 246, 0.22);
+}
+
+.wallpaper-swatch {
+  width: 100%;
+  height: 52px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.settings-row {
+  padding: 13px 14px;
+  border-radius: 16px;
+  background: var(--glass-surface-card);
+  border: 1px solid var(--glass-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings-row-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.settings-row .liquid-slider {
+  background: rgba(36, 56, 94, 0.14);
+  border-color: rgba(36, 56, 94, 0.12);
+}
+
+:root[data-theme="dark"] .settings-row .liquid-slider {
+  background: rgba(255, 255, 255, 0.20);
+  border-color: rgba(255, 255, 255, 0.26);
+}
+
+/* Light / Dark Theme Toggle Switch */
+.theme-toggle-row {
+  padding: 11px 14px;
+  border-radius: 16px;
+  background: var(--glass-surface-card);
+  border: 1px solid var(--glass-border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.theme-toggle-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.theme-toggle-title {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text-primary);
+}
+
+.theme-toggle-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.theme-switch {
+  position: relative;
+  width: 54px;
+  height: 30px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: rgba(140, 158, 190, 0.34);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  transition: background 0.26s ease, border-color 0.26s ease;
+  flex-shrink: 0;
+}
+
+.theme-switch[aria-checked="true"] {
+  background: rgba(18, 22, 32, 0.88);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+.theme-switch-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f59e0b;
+  transition: transform 0.28s var(--spring-bounce), background 0.24s ease, color 0.24s ease;
+}
+
+.theme-switch[aria-checked="true"] .theme-switch-thumb {
+  transform: translateX(24px);
+  background: #2b3245;
+  color: #e2e8f0;
+}
+
+.wallpaper-badge {
+  font-size: 10px;
+  font-weight: 650;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(128, 140, 164, 0.16);
+  color: var(--text-muted);
+}
+
+.wallpaper-option-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+@media (max-width: 768px) {
+  .hangang-content {
+    padding: 52px 14px 14px;
+    gap: 10px;
+  }
+
+  .hangang-hero {
+    padding: 14px 15px;
+    gap: 7px;
+  }
+
+  .temp-big {
+    font-size: 42px;
+  }
+
+  .temp-mood {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .hangang-scenic-spacer {
+    min-height: 22px;
+  }
+}
+
+/* ==========================================================================
+   App 3: Nurse Clinical Drug Calculator (약물 계산기)
+   ========================================================================== */
+.medcalc-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+  container-name: medcalc;
+  --mc-text: rgba(24, 38, 64, 0.92);
+  --mc-sub: rgba(38, 56, 88, 0.72);
+  --mc-muted: rgba(52, 72, 106, 0.56);
+  --mc-card: rgba(255, 255, 255, calc(0.42 * var(--glass-card-scale, 1)));
+  --mc-card-strong: rgba(255, 255, 255, calc(0.56 * var(--glass-card-scale, 1)));
+  --mc-border: rgba(255, 255, 255, calc(0.66 * var(--glass-border-scale, 1)));
+  --mc-shadow: 0 12px 34px rgba(24, 42, 74, calc(0.09 * var(--glass-opacity, 1)));
+}
+
+/* Black-tinted Liquid Glass inside MedCalc when Dark Mode is enabled */
+:root[data-theme="dark"] .medcalc-stage {
+  --mc-text: rgba(255, 255, 255, 0.94);
+  --mc-sub: rgba(224, 232, 246, 0.78);
+  --mc-muted: rgba(190, 200, 218, 0.60);
+  --mc-card: rgba(10, 12, 18, calc(0.56 * var(--glass-card-scale, 1)));
+  --mc-card-strong: rgba(16, 19, 28, calc(0.68 * var(--glass-card-scale, 1)));
+  --mc-border: rgba(255, 255, 255, calc(0.20 * var(--glass-border-scale, 1)));
+  --mc-shadow: 0 14px 40px rgba(0, 0, 0, calc(0.42 * var(--glass-opacity, 1)));
+}
+
+:root[data-theme="dark"] .med-tab.active,
+:root[data-theme="dark"] .med-chip.active {
+  background: rgba(255, 255, 255, 0.20);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.40);
+}
+
+:root[data-theme="dark"] .med-tab:hover,
+:root[data-theme="dark"] .med-chip:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme="dark"] .med-mini-item,
+:root[data-theme="dark"] .med-formula,
+:root[data-theme="dark"] .med-static-note {
+  background: rgba(6, 8, 13, 0.42);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme="dark"] .med-stepper {
+  background: rgba(8, 10, 16, 0.54);
+  border-color: rgba(255, 255, 255, 0.20);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme="dark"] .med-stepper:focus-within {
+  background: rgba(14, 18, 28, 0.72);
+  border-color: rgba(120, 178, 255, 0.55);
+}
+
+:root[data-theme="dark"] .med-step-btn {
+  background: rgba(255, 255, 255, 0.10);
+  color: rgba(255, 255, 255, 0.86);
+}
+
+:root[data-theme="dark"] .med-step-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .med-step-input {
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .med-select-trigger {
+  background: rgba(8, 10, 16, 0.54);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+:root[data-theme="dark"] .med-select-trigger:hover {
+  background: rgba(20, 24, 36, 0.70);
+}
+
+:root[data-theme="dark"] .med-select-menu {
+  background: linear-gradient(150deg, rgba(16, 18, 26, 0.88) 0%, rgba(8, 10, 16, 0.84) 100%);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+:root[data-theme="dark"] .med-select-option {
+  color: rgba(232, 238, 250, 0.86);
+}
+
+:root[data-theme="dark"] .med-select-option:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .med-select-option.selected {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+:root[data-theme="dark"] .med-chip {
+  background: rgba(8, 10, 16, 0.42);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+:root[data-theme="dark"] .med-note {
+  color: #8cc8ff;
+}
+
+:root[data-theme="dark"] .med-warn {
+  background: rgba(180, 118, 22, 0.34);
+  border-color: rgba(245, 184, 72, 0.48);
+  color: #ffe2a8;
+}
+
+:root[data-theme="dark"] .med-error {
+  color: #ff9eaa;
+}
+
+:root[data-theme="dark"] .med-disclaimer.med-dev-ban {
+  color: #ff4d5e;
+  background: rgba(220, 38, 56, 0.16);
+  border-color: rgba(255, 77, 94, 0.42);
+}
+
+.medcalc-bg-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+}
+
+.medcalc-content {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  overflow-y: auto;
+  padding: 54px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  color: var(--mc-text);
+  max-width: 600px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.med-glass {
+  background: var(--mc-card);
+  backdrop-filter: blur(calc(var(--glass-blur, 24px) * 0.85)) saturate(170%);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur, 24px) * 0.85)) saturate(170%);
+  border: 1px solid var(--mc-border);
+  box-shadow:
+    var(--mc-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, calc(0.75 * var(--glass-border-scale, 1)));
+}
+
+/* Segmented Mode Tabs */
+.med-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  padding: 5px;
+  border-radius: 18px;
+}
+
+.med-tab {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--mc-sub);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  padding: 7px 6px;
+  border-radius: 13px;
+  cursor: pointer;
+  transition: all 0.22s var(--spring);
+}
+
+.med-tab:hover {
+  background: rgba(255, 255, 255, 0.32);
+  color: var(--mc-text);
+}
+
+.med-tab.active {
+  background: rgba(255, 255, 255, 0.74);
+  color: #162642;
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 4px 12px rgba(24, 42, 74, 0.10);
+}
+
+/* Live Result Hero Card */
+.med-result {
+  border-radius: 20px;
+  padding: 15px 17px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.med-res-valid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.med-result-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.med-result-label {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--mc-muted);
+  margin-bottom: 3px;
+}
+
+.med-result-big {
+  display: inline-flex;
+  align-items: baseline;
+  font-size: clamp(34px, 7vw, 44px);
+  font-weight: 760;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--mc-text);
+}
+
+.med-result-unit {
+  font-size: 0.36em;
+  font-weight: 650;
+  margin-left: 5px;
+  color: var(--mc-sub);
+}
+
+.med-result-side {
+  text-align: right;
+}
+
+.med-result-subbig {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  font-size: 18px;
+  font-weight: 720;
+  color: var(--mc-text);
+}
+
+.med-result-subbig small {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mc-sub);
+}
+
+.med-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.med-mini-item {
+  padding: 8px 11px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.5px;
+  color: var(--mc-sub);
+}
+
+.med-mini-item strong {
+  color: var(--mc-text);
+  font-weight: 700;
+}
+
+.med-formula {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--mc-sub);
+  padding: 7px 10px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.40);
+  word-break: keep-all;
+}
+
+.med-note {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #2560a8;
+}
+
+.med-warn {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: rgba(255, 214, 140, 0.38);
+  border: 1px solid rgba(235, 165, 52, 0.55);
+  color: #6b4308;
+}
+
+.med-error {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #9e2a3b;
+  padding: 6px 2px;
+}
+
+/* Open breathing window in middle so the 3D pastel object shines gracefully behind! */
+.med-scenic-gap {
+  flex: 1;
+  min-height: 36px;
+}
+
+/* Input Panel */
+.med-panel {
+  border-radius: 20px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.med-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.med-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--mc-sub);
+}
+
+.med-input-group {
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Sleek Liquid Glass Numeric Stepper (replaces clunky browser spin buttons) */
+.med-stepper {
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 36px;
+  padding: 3px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.68);
+  background: rgba(255, 255, 255, 0.50);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow: hidden;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.med-input-group .med-stepper {
+  flex: 1 1 0;
+  width: auto;
+}
+
+.med-stepper:focus-within {
+  background: rgba(255, 255, 255, 0.76);
+  border-color: rgba(74, 144, 240, 0.72);
+}
+
+.med-step-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  border: none;
+  background: rgba(255, 255, 255, 0.48);
+  color: var(--mc-sub);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.16s var(--spring);
+}
+
+.med-step-btn:hover {
+  background: rgba(255, 255, 255, 0.84);
+  color: var(--mc-text);
+}
+
+.med-step-btn:active {
+  transform: scale(0.90);
+}
+
+.med-step-input {
+  flex: 1 1 0;
+  min-width: 36px;
+  width: 100%;
+  height: 100%;
+  padding: 0 2px;
+  border: none;
+  background: transparent;
+  color: var(--mc-text);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 680;
+  text-align: center;
+  outline: none;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.med-step-input::-webkit-outer-spin-button,
+.med-step-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Modern Liquid Glass Custom Unit Dropdown (centered text + frosted floating popover) */
+.med-select-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.med-select-wrap.full {
+  width: 100%;
+  flex: 1;
+}
+
+.med-select-trigger {
+  height: 36px;
+  min-width: 68px;
+  padding: 0 11px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.56);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.84);
+  color: var(--mc-text);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 680;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  line-height: 1;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s var(--spring);
+}
+
+.med-select-wrap.full .med-select-trigger {
+  width: 100%;
+  justify-content: space-between;
+  padding: 0 13px;
+}
+
+.med-select-trigger:hover {
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.med-select-trigger:active {
+  transform: scale(0.97);
+}
+
+.med-select-chevron {
+  opacity: 0.72;
+  transition: transform 0.22s var(--spring);
+}
+
+.med-select-wrap.open .med-select-chevron {
+  transform: rotate(180deg);
+}
+
+.med-select-menu {
+  position: absolute;
+  bottom: calc(100% + 7px);
+  right: 0;
+  min-width: 100%;
+  padding: 5px;
+  border-radius: 16px;
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.86) 0%, rgba(242, 248, 255, 0.78) 100%);
+  backdrop-filter: blur(26px) saturate(195%);
+  -webkit-backdrop-filter: blur(26px) saturate(195%);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow: 0 16px 38px rgba(20, 36, 66, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  z-index: 60;
+  opacity: 0;
+  transform: translateY(6px) scale(0.95);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.22s var(--spring);
+}
+
+.med-select-wrap.open .med-select-menu {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.med-select-option {
+  border: none;
+  background: transparent;
+  color: var(--mc-sub);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  padding: 7px 12px;
+  border-radius: 11px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.med-select-option:hover {
+  background: rgba(255, 255, 255, 0.65);
+  color: var(--mc-text);
+}
+
+.med-select-option.selected {
+  background: rgba(255, 255, 255, 0.92);
+  color: #162642;
+  box-shadow: 0 2px 8px rgba(20, 36, 66, 0.08);
+}
+
+.med-seg-inline {
+  display: inline-flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.med-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.med-chip {
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  background: rgba(255, 255, 255, 0.36);
+  color: var(--mc-sub);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s var(--spring);
+}
+
+.med-chip:hover {
+  background: rgba(255, 255, 255, 0.58);
+  color: var(--mc-text);
+}
+
+.med-chip.active {
+  background: rgba(255, 255, 255, 0.84);
+  color: #162642;
+  border-color: #ffffff;
+  box-shadow: 0 3px 10px rgba(24, 42, 74, 0.10);
+}
+
+.med-static-note {
+  height: 35px;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.24);
+  font-size: 12px;
+  color: var(--mc-muted);
+}
+
+.med-disclaimer {
+  text-align: center;
+  font-size: 11px;
+  color: var(--mc-muted);
+  padding: 0 6px;
+}
+
+.med-disclaimer.med-dev-ban {
+  font-size: 11.5px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  color: #dc2626;
+  background: rgba(220, 38, 38, 0.10);
+  border: 1px solid rgba(220, 38, 38, 0.30);
+  border-radius: 12px;
+  padding: 7px 10px;
+}
+
+/* Container-Query Responsive Adaptation (works when shrinking window on iPad, Desktop, OR Mobile!) */
+@container medcalc (max-width: 470px) {
+  .medcalc-content {
+    padding: 50px 13px 13px;
+    gap: 9px;
+  }
+
+  .med-row-2 {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  .med-result {
+    padding: 13px 14px;
+  }
+
+  .med-panel {
+    padding: 12px 13px;
+    gap: 9px;
+  }
+
+  .med-scenic-gap {
+    min-height: 18px;
+  }
+}
+
+@container medcalc (max-width: 350px) {
+  .medcalc-content {
+    padding: 48px 10px 12px;
+    gap: 8px;
+  }
+
+  .med-tabs {
+    gap: 3px;
+    padding: 4px;
+  }
+
+  .med-tab {
+    font-size: 11px;
+    padding: 6px 3px;
+  }
+
+  .med-result-big {
+    font-size: 30px;
+  }
+
+  .med-result-subbig {
+    font-size: 15px;
+  }
+
+  .med-mini-grid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .med-stepper {
+    height: 34px;
+    padding: 2px;
+  }
+
+  .med-step-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+  }
+
+  .med-step-input {
+    font-size: 12.5px;
+  }
+
+  .med-select-trigger {
+    height: 34px;
+    min-width: 56px;
+    padding: 0 8px;
+    font-size: 11.5px;
+  }
+
+  .med-chip {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 768px) {
+  .medcalc-content {
+    padding: 50px 13px 13px;
+    gap: 9px;
+  }
+
+  .med-row-2 {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .med-scenic-gap {
+    min-height: 20px;
+  }
+}
